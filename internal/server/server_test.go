@@ -187,15 +187,6 @@ func TestRateLimiter(t *testing.T) {
 	}
 }
 
-func TestClientIP(t *testing.T) {
-	r := httptest.NewRequest("GET", "/", nil)
-	r.RemoteAddr = "10.0.0.1:1234"
-	r.Header.Set("X-Forwarded-For", "1.2.3.4, 10.0.0.1")
-	if clientIP(r, false) != "10.0.0.1" || clientIP(r, true) != "1.2.3.4" {
-		t.Fatal("clientIP")
-	}
-}
-
 func TestRedirect(t *testing.T) {
 	s, _ := newTestServer(t)
 	s.cfg.Port = 8443

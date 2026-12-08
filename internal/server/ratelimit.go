@@ -71,12 +71,14 @@ func (l *limiter) Allow(key string) bool {
 }
 
 // clientIP returns the client address of r. Proxy headers are only
-// considered when trustProxy is set.
+// considered when trustProxy is set. X-Forwarded-For is read from its last
+// entry: earlier entries are supplied by the client and can be forged, while
+// the last one was appended by the trusted reverse proxy in front of us.
 func clientIP(r *http.Request, trustProxy bool) string {
 	if trustProxy {
-		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-			first, _, _ := strings.Cut(xff, ",")
-			if ip := net.ParseIP(strings.TrimSpace(first)); ip != nil {
+		if xff := strings.Join(r.Header.Values("X-Forwarded-For"), ","); xff != "" {
+			last := xff[strings.LastIndex(xff, ",")+1:]
+			if ip := net.ParseIP(strings.TrimSpace(last)); ip != nil {
 				return ip.String()
 			}
 		}

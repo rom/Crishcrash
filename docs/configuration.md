@@ -38,10 +38,19 @@ Complete examples: [`configs/crishcrash.json`](../configs/crishcrash.json)
 | `shutdownTimeout` | `-shutdown-timeout` | `CRISHCRASH_SHUTDOWN_TIMEOUT` | `10s` | graceful shutdown limit |
 | `maxBodyBytes` | `-max-body-bytes` | `CRISHCRASH_MAX_BODY_BYTES` | `8192` | max API request body |
 | `maxHeaderBytes` | – | – | `16384` | max request header size |
-| `trustProxyHeaders` | `-trust-proxy-headers` | `CRISHCRASH_TRUST_PROXY_HEADERS` | `false` | take client IP from `X-Forwarded-For` / `X-Real-IP` |
+| `trustProxyHeaders` | `-trust-proxy-headers` | `CRISHCRASH_TRUST_PROXY_HEADERS` | `false` | take client IP from `X-Forwarded-For` / `X-Real-IP` (see below) |
 | `rateLimit.requestsPerMinute` | `-rate-limit` | `CRISHCRASH_RATE_LIMIT` | `30` | API requests per minute per IP (0 = off) |
 | `rateLimit.burst` | `-rate-burst` | `CRISHCRASH_RATE_BURST` | `10` | burst size |
 | `staticDir` | `-static-dir` | `CRISHCRASH_STATIC_DIR` | `""` | serve the client from disk instead of the embedded copy |
+
+With `trustProxyHeaders` on, the client address is the **last** entry of
+`X-Forwarded-For` (all header lines are joined in order), i.e. the address your
+reverse proxy appended. Earlier entries come from the client and are ignored, so
+a forged `X-Forwarded-For` cannot obtain a fresh rate‑limit bucket. If that entry
+is missing or not a valid IP, `X-Real-IP` is used, then the TCP peer address.
+Your proxy must therefore *append* to `X-Forwarded-For` (nginx
+`$proxy_add_x_forwarded_for`, Caddy and HAProxy do by default), and only one
+proxy hop is supported. With the option off, only the TCP peer address is used.
 
 ## TLS
 
