@@ -38,9 +38,24 @@ type Options struct {
 	// accessible under Landlock. Everything else is denied.
 	ReadOnly  []string
 	ReadWrite []string
+	// Execute are files or directories whose programs may be executed (read
+	// and execute rights). Only meaningful together with AllowSpawn.
+	Execute []string
 	// BindPorts are the TCP ports the process may bind (already bound
 	// listeners keep working regardless).
 	BindPorts []int
+	// ConnectPorts are the TCP ports the process may connect to (Landlock
+	// ABI >= 4). Everything else is denied.
+	ConnectPorts []int
+
+	// AllowSpawn keeps execve/execveat and the Landlock system calls out of
+	// the seccomp deny list, so that the process can start (sandboxed) child
+	// programs that may confine themselves further. Children inherit the
+	// Landlock domain and the seccomp filter, so the rules above must be a
+	// superset of what the children need. Signal scoping is not applied
+	// (see rules.noSignalScope), so the process can still stop children
+	// forked by any of its threads.
+	AllowSpawn bool
 
 	// Strict turns "mechanism unavailable" warnings into errors.
 	Strict bool

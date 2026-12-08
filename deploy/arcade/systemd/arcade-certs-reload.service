@@ -1,0 +1,6 @@
+[Unit]
+Description=Reload the Arcade TLS certificate
+
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl reload arcade.service

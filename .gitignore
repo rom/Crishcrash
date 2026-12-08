@@ -4,3 +4,5 @@
 *.pp
 deploy/selinux/tmp/
 node_modules/
+/games/
+/build/

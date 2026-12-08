@@ -1,0 +1,11 @@
+# Reloads the arcade when its TLS certificate changes (e.g. after a Let's
+# Encrypt renewal). Enable with:  systemctl enable --now arcade-certs-reload.path
+[Unit]
+Description=Watch the Arcade TLS certificate for changes
+
+[Path]
+PathChanged=/etc/arcade/tls/fullchain.pem
+Unit=arcade-certs-reload.service
+
+[Install]
+WantedBy=multi-user.target

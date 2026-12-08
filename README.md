@@ -69,11 +69,41 @@ bin/crishcrash -port 8080
 
 Open <http://localhost:8080/>.
 
+## The Arcade
+
+This repository also contains the **Arcade**: one launcher for Crish Crash and
+nine more games, with a shared menu, a shared hall of fame, chat, an online
+list and one set of keyboard and gamepad controls for every game. Each game
+runs as its own sandboxed process in its own browser origin.
+
+<p align="center">
+  <img src="docs/images/arcade-games.webp" alt="The Arcade launcher: game picker, controls, online list and lobby chat" width="900">
+</p>
+
+```bash
+make arcade
+```
+
+```bash
+make games
+```
+
+```bash
+make run-arcade
+```
+
+Then open <http://localhost:8080/>. The Arcade has its own documentation:
+[usage](docs/USAGE.md), [design](docs/DESIGN.md) and
+[security](docs/SECURITY.md).
+
 ## Documentation
 
-See [docs/](docs/README.md): [usage](docs/usage.md), [game design](docs/design.md),
-[installation](docs/installation.md), [configuration](docs/configuration.md),
-[architecture](docs/architecture.md) and [security](docs/security.md).
+See [docs/](docs/README.md). Crish Crash: [usage](docs/crishcrash/usage.md),
+[game design](docs/crishcrash/design.md),
+[installation](docs/crishcrash/installation.md),
+[configuration](docs/crishcrash/configuration.md),
+[architecture](docs/crishcrash/architecture.md) and
+[security](docs/crishcrash/security.md).
 
 ## Tests
 

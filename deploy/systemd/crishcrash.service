@@ -1,5 +1,5 @@
 # systemd unit for Crish Crash with extensive sandboxing.
-# Install: see docs/installation.md (scripts/install.sh does it for you).
+# Install: see docs/crishcrash/installation.md (scripts/install.sh does it for you).
 # Check the exposure score with:  systemd-analyze security crishcrash.service
 [Unit]
 Description=Crish Crash match-three game server

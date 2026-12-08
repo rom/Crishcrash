@@ -56,8 +56,27 @@ var deniedCommon = []uintptr{
 	unix.SYS_LANDLOCK_CREATE_RULESET, unix.SYS_LANDLOCK_ADD_RULE, unix.SYS_LANDLOCK_RESTRICT_SELF,
 }
 
-func buildFilter() []unix.SockFilter {
-	denied := append(append([]uintptr{}, deniedCommon...), deniedArch...)
+// spawnAllowed are removed from the deny list when the process must start
+// child programs (which may then confine themselves with Landlock).
+var spawnAllowed = map[uintptr]bool{
+	unix.SYS_EXECVE: true, unix.SYS_EXECVEAT: true,
+	unix.SYS_LANDLOCK_CREATE_RULESET: true, unix.SYS_LANDLOCK_ADD_RULE: true, unix.SYS_LANDLOCK_RESTRICT_SELF: true,
+}
+
+// DeniedSyscalls returns the system call numbers the filter rejects.
+func DeniedSyscalls(allowSpawn bool) []uintptr {
+	var out []uintptr
+	for _, nr := range append(append([]uintptr{}, deniedCommon...), deniedArch...) {
+		if allowSpawn && spawnAllowed[nr] {
+			continue
+		}
+		out = append(out, nr)
+	}
+	return out
+}
+
+func buildFilter(allowSpawn bool) []unix.SockFilter {
+	denied := DeniedSyscalls(allowSpawn)
 	errno := func(e unix.Errno) uint32 { return unix.SECCOMP_RET_ERRNO | uint32(e) }
 
 	f := []unix.SockFilter{
@@ -87,8 +106,8 @@ func buildFilter() []unix.SockFilter {
 	return f
 }
 
-func applySeccomp() error {
-	f := buildFilter()
+func applySeccomp(allowSpawn bool) error {
+	f := buildFilter(allowSpawn)
 	prog := unix.SockFprog{Len: uint16(len(f)), Filter: &f[0]}
 	r, _, e := unix.Syscall(unix.SYS_SECCOMP, unix.SECCOMP_SET_MODE_FILTER, unix.SECCOMP_FILTER_FLAG_TSYNC, uintptr(unsafe.Pointer(&prog)))
 	if e != 0 {

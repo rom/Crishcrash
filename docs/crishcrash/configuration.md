@@ -22,8 +22,8 @@ crishcrash -config /etc/crishcrash/config.json -check-config
 
 only validates it. `-version` prints the version, `-h` lists all flags.
 
-Complete examples: [`configs/crishcrash.json`](../configs/crishcrash.json)
-(all keys with defaults) and [`configs/production.json`](../configs/production.json).
+Complete examples: [`configs/crishcrash.json`](../../configs/crishcrash.json)
+(all keys with defaults) and [`configs/production.json`](../../configs/production.json).
 
 ## Network and HTTP
 

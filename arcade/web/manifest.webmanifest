@@ -1,0 +1,9 @@
+{
+  "name": "Arcade",
+  "short_name": "Arcade",
+  "start_url": "/",
+  "display": "fullscreen",
+  "background_color": "#0b0520",
+  "theme_color": "#0b0520",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

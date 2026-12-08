@@ -40,6 +40,7 @@ func Apply(opts Options) (Report, error) {
 	// become inaccessible later).
 	ro := resolvePaths(opts.ReadOnly, log)
 	rw := resolvePaths(opts.ReadWrite, log)
+	ex := resolvePaths(opts.Execute, log)
 
 	if opts.User != "" && os.Geteuid() == 0 {
 		if err := switchUser(opts.User, opts.Group); err != nil {
@@ -65,7 +66,7 @@ func Apply(opts Options) (Report, error) {
 	}
 
 	if opts.Landlock {
-		abi, err := applyLandlock(ro, rw, opts.BindPorts, log)
+		abi, err := applyLandlock(rules{ro: ro, rw: rw, exec: ex, bind: opts.BindPorts, connect: opts.ConnectPorts, noSignalScope: opts.AllowSpawn}, log)
 		if err != nil {
 			if err := soft("landlock", err); err != nil {
 				return rep, err
@@ -86,7 +87,7 @@ func Apply(opts Options) (Report, error) {
 	}
 
 	if opts.Seccomp {
-		if err := applySeccomp(); err != nil {
+		if err := applySeccomp(opts.AllowSpawn); err != nil {
 			if err := soft("seccomp", err); err != nil {
 				return rep, err
 			}

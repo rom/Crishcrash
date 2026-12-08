@@ -1,0 +1,78 @@
+# AppArmor profiles for the Arcade launcher and its games (Debian/Ubuntu/SUSE).
+# Install:  sudo cp deploy/arcade/apparmor/usr.local.bin.arcade /etc/apparmor.d/
+#           sudo apparmor_parser -r /etc/apparmor.d/usr.local.bin.arcade
+#
+# The launcher re-executes itself as a sandbox helper (inherits this profile),
+# which then executes a game: games run in the child profile arcade//game.
+abi <abi/3.0>,
+include <tunables/global>
+
+profile arcade /usr/local/bin/arcade flags=(enforce) {
+  include <abstractions/base>
+  include <abstractions/nameservice>
+
+  capability net_bind_service,
+  capability setpcap,
+  capability setuid,
+  capability setgid,
+  capability kill,
+
+  network inet stream,
+  network inet6 stream,
+  network unix dgram,
+  signal (send) peer=arcade//game,
+  signal (send, receive) peer=arcade,
+
+  /usr/local/bin/arcade mrix,
+  /etc/arcade/ r,
+  /etc/arcade/** r,
+  /etc/letsencrypt/live/** r,
+  /etc/letsencrypt/archive/** r,
+  owner /var/lib/arcade/ rw,
+  owner /var/lib/arcade/** rwk,
+  owner /var/lib/private/arcade/ rw,
+  owner /var/lib/private/arcade/** rwk,
+  /usr/local/lib/arcade/games/ r,
+  /usr/local/lib/arcade/games/** r,
+  /usr/local/lib/arcade/games/*/* Cx -> game,
+  /dev/null rw,
+  /proc/sys/net/core/somaxconn r,
+  /sys/kernel/mm/transparent_hugepage/hpage_pmd_size r,
+  owner /proc/@{pid}/** r,
+
+  deny /bin/** x,
+  deny /usr/bin/** x,
+  deny /usr/sbin/** x,
+  deny ptrace,
+  deny mount,
+  deny /proc/sys/kernel/** w,
+
+  profile game flags=(enforce) {
+    include <abstractions/base>
+
+    network inet stream,
+    network inet6 stream,
+    signal (receive) peer=arcade,
+
+    /usr/local/lib/arcade/games/ r,
+    /usr/local/lib/arcade/games/** r,
+    /usr/local/lib/arcade/games/*/* mr,
+    owner /var/lib/arcade/games/*/ rw,
+    owner /var/lib/arcade/games/*/** rwk,
+    owner /var/lib/private/arcade/games/*/ rw,
+    owner /var/lib/private/arcade/games/*/** rwk,
+    /etc/localtime r,
+    /usr/share/zoneinfo/** r,
+    /etc/mime.types r,
+    /dev/null rw,
+    /proc/sys/net/core/somaxconn r,
+    /sys/kernel/mm/transparent_hugepage/hpage_pmd_size r,
+    owner /proc/@{pid}/** r,
+
+    deny /etc/arcade/** rw,
+    deny /var/lib/arcade/*.json rw,
+    deny /** x,
+    deny ptrace,
+    deny mount,
+  }
+}

@@ -1,0 +1,147 @@
+# SELinux policy module for the Arcade launcher and its games.
+# Build & install: deploy/arcade/selinux/build.sh   (needs selinux-policy-devel)
+#
+# Two domains:
+#   arcade_t       the launcher (and its own "__sandbox-exec" helper, which is
+#                  the same binary): listens on the arcade and game ports,
+#                  talks to the games over loopback, keeps state.
+#   arcade_game_t  every game server. Entered automatically when the helper
+#                  executes a file labelled arcade_game_exec_t. A game may only
+#                  bind its own loopback port, read its installed files and
+#                  write its own data directory. It cannot execute anything,
+#                  read the launcher's state or reach the network outside.
+policy_module(arcade, 1.0.0)
+
+########################################
+# Declarations
+########################################
+
+type arcade_t;
+type arcade_exec_t;
+init_daemon_domain(arcade_t, arcade_exec_t)
+
+type arcade_game_t;
+type arcade_game_exec_t;
+domain_type(arcade_game_t)
+domain_entry_file(arcade_game_t, arcade_game_exec_t)
+role system_r types arcade_game_t;
+
+# installed game assets (web files next to the game binaries)
+type arcade_game_file_t;
+files_type(arcade_game_file_t)
+
+type arcade_etc_t;
+files_config_file(arcade_etc_t)
+
+type arcade_cert_t;
+files_type(arcade_cert_t)
+
+# launcher state (sessions, chat, hall of fame)
+type arcade_var_lib_t;
+files_type(arcade_var_lib_t)
+
+# per game data directory (/var/lib/arcade/games/<id>)
+type arcade_game_data_t;
+files_type(arcade_game_data_t)
+
+# public ports (launcher, game ports) and the loopback ports of the games:
+#   semanage port -a -t arcade_port_t      -p tcp 8080-8099
+#   semanage port -a -t arcade_game_port_t -p tcp 19100-19199
+type arcade_port_t;
+corenet_port(arcade_port_t)
+type arcade_game_port_t;
+corenet_port(arcade_game_port_t)
+
+type arcade_unit_file_t;
+systemd_unit_file(arcade_unit_file_t)
+
+########################################
+# Launcher
+########################################
+
+allow arcade_t self:process { signal_perms setrlimit setcap getcap getsched setpgid };
+allow arcade_t self:capability { net_bind_service setpcap setuid setgid kill };
+dontaudit arcade_t self:capability { dac_override dac_read_search sys_admin };
+allow arcade_t self:fifo_file rw_fifo_file_perms;
+
+allow arcade_t self:tcp_socket create_stream_socket_perms;
+allow arcade_t self:udp_socket create_socket_perms;
+allow arcade_t self:unix_dgram_socket create_socket_perms;
+corenet_tcp_bind_generic_node(arcade_t)
+allow arcade_t arcade_port_t:tcp_socket name_bind;
+allow arcade_t arcade_game_port_t:tcp_socket name_connect;
+corenet_tcp_bind_http_port(arcade_t)
+corenet_tcp_bind_http_cache_port(arcade_t)
+corenet_sendrecv_all_client_packets(arcade_t)
+
+read_files_pattern(arcade_t, arcade_etc_t, arcade_etc_t)
+list_dirs_pattern(arcade_t, arcade_etc_t, arcade_etc_t)
+read_files_pattern(arcade_t, arcade_cert_t, arcade_cert_t)
+read_lnk_files_pattern(arcade_t, arcade_cert_t, arcade_cert_t)
+list_dirs_pattern(arcade_t, arcade_cert_t, arcade_cert_t)
+manage_files_pattern(arcade_t, arcade_var_lib_t, arcade_var_lib_t)
+manage_dirs_pattern(arcade_t, arcade_var_lib_t, arcade_var_lib_t)
+files_var_lib_filetrans(arcade_t, arcade_var_lib_t, { dir file })
+# creates the per game data directories, never reads their contents
+create_dirs_pattern(arcade_t, arcade_var_lib_t, arcade_game_data_t)
+filetrans_pattern(arcade_t, arcade_var_lib_t, arcade_game_data_t, dir, "games")
+allow arcade_t arcade_game_data_t:dir { getattr search setattr add_name create };
+
+# the "__sandbox-exec" helper is the launcher binary itself
+allow arcade_t arcade_exec_t:file { execute_no_trans map read open getattr };
+
+# start games: domain transition arcade_t -> arcade_game_t. The unit runs with
+# NoNewPrivileges, so the transition needs nnp_transition.
+list_dirs_pattern(arcade_t, arcade_game_file_t, arcade_game_file_t)
+allow arcade_t arcade_game_exec_t:file { getattr open read execute };
+domain_auto_trans(arcade_t, arcade_game_exec_t, arcade_game_t)
+allow arcade_t arcade_game_t:process2 nnp_transition;
+allow arcade_t arcade_game_t:process { signal sigkill sigstop getpgid rlimitinh siginh noatsecure };
+allow arcade_game_t arcade_t:fd use;
+allow arcade_game_t arcade_t:fifo_file { write append getattr ioctl };
+allow arcade_game_t arcade_t:process sigchld;
+
+kernel_read_system_state(arcade_t)
+kernel_read_kernel_sysctls(arcade_t)
+dev_read_urand(arcade_t)
+dev_read_rand(arcade_t)
+dev_rw_null(arcade_t)
+files_read_etc_files(arcade_t)
+miscfiles_read_localization(arcade_t)
+sysnet_read_config(arcade_t)
+logging_send_syslog_msg(arcade_t)
+fs_getattr_all_fs(arcade_t)
+auth_read_passwd(arcade_t)
+
+optional_policy(`
+	miscfiles_read_generic_certs(arcade_t)
+')
+
+########################################
+# Games
+########################################
+
+allow arcade_game_t self:process { signal_perms setrlimit getsched };
+allow arcade_game_t self:fifo_file rw_fifo_file_perms;
+allow arcade_game_t self:tcp_socket create_stream_socket_perms;
+allow arcade_game_t self:unix_dgram_socket create_socket_perms;
+corenet_tcp_bind_generic_node(arcade_game_t)
+allow arcade_game_t arcade_game_port_t:tcp_socket name_bind;
+
+read_files_pattern(arcade_game_t, arcade_game_file_t, arcade_game_file_t)
+list_dirs_pattern(arcade_game_t, arcade_game_file_t, arcade_game_file_t)
+read_files_pattern(arcade_game_t, arcade_game_exec_t, arcade_game_exec_t)
+allow arcade_game_t arcade_game_exec_t:file { entrypoint map execute };
+manage_files_pattern(arcade_game_t, arcade_game_data_t, arcade_game_data_t)
+manage_dirs_pattern(arcade_game_t, arcade_game_data_t, arcade_game_data_t)
+allow arcade_game_t arcade_var_lib_t:dir search;
+
+kernel_read_system_state(arcade_game_t)
+kernel_read_kernel_sysctls(arcade_game_t)
+dev_read_urand(arcade_game_t)
+dev_rw_null(arcade_game_t)
+miscfiles_read_localization(arcade_game_t)
+fs_getattr_all_fs(arcade_game_t)
+
+# explicitly no: execute, outbound connections, the launcher's state or keys
+neverallow arcade_game_t { arcade_var_lib_t arcade_cert_t arcade_etc_t }:file { read write open };

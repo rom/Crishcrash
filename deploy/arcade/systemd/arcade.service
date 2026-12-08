@@ -1,0 +1,105 @@
+# systemd unit for the Arcade launcher and the games it supervises.
+# Install: scripts/arcade-install.sh (see docs/USAGE.md and docs/SECURITY.md).
+# Exposure score:  systemd-analyze security arcade.service
+#
+# The launcher starts every game as a child process inside this unit, so all
+# settings below apply to the games as well. Inside, each game is confined
+# again on its own (Landlock, seccomp, rlimits) by the launcher.
+[Unit]
+Description=Arcade launcher (shared menu, chat and hall of fame for 10 games)
+Documentation=file:///usr/local/share/doc/arcade/USAGE.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStartPre=/usr/local/bin/arcade -config /etc/arcade/config.json -check-config
+ExecStart=/usr/local/bin/arcade -config /etc/arcade/config.json
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=3s
+# The launcher stops its games itself (SIGTERM, grace period, SIGKILL);
+# systemd only kills stragglers after the timeout.
+KillMode=mixed
+TimeoutStopSec=30s
+
+# --- identity -------------------------------------------------------------------
+User=arcade
+Group=arcade
+StateDirectory=arcade
+StateDirectoryMode=0700
+ConfigurationDirectory=arcade
+ConfigurationDirectoryMode=0750
+UMask=0077
+
+# --- capabilities ---------------------------------------------------------------
+# None. To listen on 80/443 directly, add CAP_NET_BIND_SERVICE to both lines
+# (the launcher drops it after binding) and set PrivateUsers=no below.
+CapabilityBoundingSet=
+AmbientCapabilities=
+NoNewPrivileges=yes
+SecureBits=noroot-locked
+
+# --- file system -----------------------------------------------------------------
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+DevicePolicy=closed
+ProtectProc=invisible
+ProcSubset=pid
+ReadWritePaths=/var/lib/arcade
+ReadOnlyPaths=-/etc/arcade
+InaccessiblePaths=-/root -/boot -/media -/mnt -/srv -/opt
+TemporaryFileSystem=/var/cache /var/log /var/spool
+# Nothing may be executed except the launcher and the installed games.
+NoExecPaths=/
+ExecPaths=/usr/local/bin/arcade /usr/local/lib/arcade/games
+
+# --- kernel --------------------------------------------------------------------------
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RemoveIPC=yes
+KeyringMode=private
+PrivateUsers=yes
+PrivateIPC=yes
+
+# --- namespaces / network --------------------------------------------------------------
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# Only the configured ports may be bound: the launcher, the public game ports
+# (port routing) and the loopback ports of the game servers. Adapt them when
+# you change port, routing.basePort or routing.internalBasePort.
+SocketBindDeny=any
+SocketBindAllow=tcp:80
+SocketBindAllow=tcp:443
+SocketBindAllow=tcp:8080
+SocketBindAllow=tcp:8081-8099
+SocketBindAllow=tcp:19100-19199
+
+# --- system calls ------------------------------------------------------------------------
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @mount @debug @cpu-emulation @obsolete @raw-io @reboot @swap @module @clock
+# re-allow what the built-in sandbox needs to confine itself and the games further
+SystemCallFilter=setrlimit prlimit64 capset prctl seccomp landlock_create_ruleset landlock_add_rule landlock_restrict_self
+SystemCallErrorNumber=EPERM
+
+# --- resources (launcher + all games) -----------------------------------------------------
+LimitNOFILE=16384
+LimitCORE=0
+TasksMax=1024
+MemoryMax=3G
+MemoryHigh=2G
+CPUQuota=400%
+
+[Install]
+WantedBy=multi-user.target

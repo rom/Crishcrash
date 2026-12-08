@@ -73,7 +73,19 @@ func LandlockABI() int {
 	return int(r)
 }
 
-func applyLandlock(ro, rw []string, ports []int, log *slog.Logger) (int, error) {
+// rules are the resolved Landlock rules.
+type rules struct {
+	ro, rw, exec  []string
+	bind, connect []int
+	// noSignalScope disables LANDLOCK_SCOPE_SIGNAL. Landlock is applied
+	// per thread (AllThreadsSyscall), which gives every thread its own
+	// sibling domain; with signal scoping a thread could then only signal
+	// children forked by itself. A supervisor of child processes must not
+	// scope signals.
+	noSignalScope bool
+}
+
+func applyLandlock(r rules, log *slog.Logger) (int, error) {
 	abi := LandlockABI()
 	if abi < 1 {
 		return 0, fmt.Errorf("landlock not supported or disabled by the kernel")
@@ -90,7 +102,10 @@ func applyLandlock(ro, rw []string, ports []int, log *slog.Logger) (int, error) 
 		size = 16
 	}
 	if abi >= 6 {
-		attr[2] = llScopeAbstractUnix | llScopeSignal
+		attr[2] = llScopeAbstractUnix
+		if !r.noSignalScope {
+			attr[2] |= llScopeSignal
+		}
 		size = 24
 	}
 	rfd, _, e := unix.Syscall(unix.SYS_LANDLOCK_CREATE_RULESET, uintptr(unsafe.Pointer(&attr[0])), uintptr(size), 0)
@@ -104,31 +119,47 @@ func applyLandlock(ro, rw []string, ports []int, log *slog.Logger) (int, error) 
 	if abi >= 3 {
 		writeRights |= llFSTruncate
 	}
-	for _, p := range ro {
+	for _, p := range r.ro {
 		if err := addPathRule(int(rfd), p, readRights&fs); err != nil {
 			return 0, err
 		}
 	}
-	for _, p := range rw {
+	for _, p := range r.exec {
+		if err := addPathRule(int(rfd), p, (readRights|llFSExecute)&fs); err != nil {
+			return 0, err
+		}
+	}
+	for _, p := range r.rw {
 		if err := addPathRule(int(rfd), p, writeRights&fs); err != nil {
 			return 0, err
 		}
 	}
 	if abi >= 4 {
-		for _, port := range ports {
-			var buf [16]byte
-			binary.NativeEndian.PutUint64(buf[0:], llNetBindTCP)
-			binary.NativeEndian.PutUint64(buf[8:], uint64(port))
-			if _, _, e := unix.Syscall6(unix.SYS_LANDLOCK_ADD_RULE, rfd, llRuleNetPort, uintptr(unsafe.Pointer(&buf[0])), 0, 0, 0); e != 0 {
-				return 0, fmt.Errorf("landlock net rule port %d: %w", port, e)
-			}
+		if err := addPortRules(int(rfd), llNetBindTCP, r.bind); err != nil {
+			return 0, err
+		}
+		if err := addPortRules(int(rfd), llNetConnectTCP, r.connect); err != nil {
+			return 0, err
 		}
 	}
 	if _, _, e := syscall.AllThreadsSyscall(unix.SYS_LANDLOCK_RESTRICT_SELF, rfd, 0, 0); e != 0 {
 		return 0, fmt.Errorf("landlock_restrict_self: %w", e)
 	}
-	log.Debug("landlock applied", "abi", abi, "ro", ro, "rw", rw, "ports", ports)
+	log.Debug("landlock applied", "abi", abi, "ro", r.ro, "rw", r.rw, "exec", r.exec, "bind", r.bind, "connect", r.connect)
 	return abi, nil
+}
+
+func addPortRules(rulesetFD int, access uint64, ports []int) error {
+	for _, port := range ports {
+		// struct landlock_net_port_attr: u64 allowed_access, u64 port.
+		var buf [16]byte
+		binary.NativeEndian.PutUint64(buf[0:], access)
+		binary.NativeEndian.PutUint64(buf[8:], uint64(port))
+		if _, _, e := unix.Syscall6(unix.SYS_LANDLOCK_ADD_RULE, uintptr(rulesetFD), llRuleNetPort, uintptr(unsafe.Pointer(&buf[0])), 0, 0, 0); e != 0 {
+			return fmt.Errorf("landlock net rule port %d: %w", port, e)
+		}
+	}
+	return nil
 }
 
 func addPathRule(rulesetFD int, path string, access uint64) error {

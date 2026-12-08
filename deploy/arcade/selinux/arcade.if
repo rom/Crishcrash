@@ -1,0 +1,16 @@
+## <summary>Arcade launcher and its game servers.</summary>
+
+########################################
+## <summary>
+##	Read the arcade configuration.
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`arcade_read_config',`
+	gen_require(`
+		type arcade_etc_t;
+	')
+	read_files_pattern($1, arcade_etc_t, arcade_etc_t)
+')

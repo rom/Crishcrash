@@ -89,7 +89,7 @@ func TestSandboxInChild(t *testing.T) {
 }
 
 func TestFilterShape(t *testing.T) {
-	f := buildFilter()
+	f := buildFilter(false)
 	if len(f) < 10 || len(f) > 4096 {
 		t.Fatalf("filter length %d", len(f))
 	}

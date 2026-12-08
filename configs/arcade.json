@@ -1,0 +1,316 @@
+{
+  "address": "127.0.0.1",
+  "port": 8080,
+  "routing": { "mode": "port", "basePort": 8081, "internalBasePort": 19100 },
+  "dataDir": "data/arcade",
+  "gamesDir": "games",
+  "logLevel": "info",
+  "sandbox": {
+    "enabled": true,
+    "user": "arcade",
+    "group": "arcade",
+    "noNewPrivs": true,
+    "landlock": true,
+    "seccomp": true,
+    "dropCapabilities": true,
+    "sandboxGames": true,
+    "gameOpenFiles": 1024
+  },
+  "games": [
+    {
+      "id": "crishcrash",
+      "title": "Crish Crash",
+      "tagline": "Sparkling match-three mayhem",
+      "description": "Line up gems, metals and boulders, craft blasters, bombs and prisms, break ice and cages and defuse time bombs across 12 glittering levels.",
+      "genre": "Puzzle",
+      "color": "#ff5fb8",
+      "cover": "crishcrash.jpg",
+      "players": "1",
+      "tags": ["match-3", "12 levels", "6 difficulties"],
+      "command": "crishcrash",
+      "args": ["-listen", "{address}", "-port", "{port}", "-data-dir", "{data}", "-trust-proxy-headers=true"],
+      "healthPath": "/healthz",
+      "highScores": {
+        "paths": ["/api/scores?difficulty=all"],
+        "list": "entries", "name": "name", "score": "score", "date": "date", "detail": "difficulty",
+        "submitPath": "/api/scores"
+      },
+      "controls": [
+        { "keys": "Mouse / touch", "action": "Swap gems" },
+        { "keys": "Arrows + Space", "action": "Cursor and swap" },
+        { "keys": "H", "action": "Hint" },
+        { "keys": "1 2 3", "action": "Boosters" },
+        { "keys": "Esc / P", "action": "Pause" }
+      ],
+      "keys": { "up": "ArrowUp", "down": "ArrowDown", "left": "ArrowLeft", "right": "ArrowRight", "a": "Space", "b": "KeyH", "x": "Digit1", "y": "Digit3", "start": "Enter", "select": "Escape" },
+      "source": { "repo": ".", "build": "make build", "install": ["bin/crishcrash:crishcrash"] }
+    },
+    {
+      "id": "dashing-boulders",
+      "title": "Dashing Boulders",
+      "tagline": "Dig deep. Don't get crushed.",
+      "description": "Tunnel through 12 caves, dodge tumbling boulders and prowling monsters, and grab enough gems to open the exit portal before the clock runs out.",
+      "genre": "Action puzzle",
+      "color": "#ffb347",
+      "cover": "dashing-boulders.jpg",
+      "players": "1",
+      "tags": ["12 caves", "6 difficulties"],
+      "command": "dashing-boulders",
+      "args": ["-listen", "{address}", "-port", "{port}", "-data-dir", "{data}", "-trusted-proxies", "127.0.0.1/32"],
+      "healthPath": "/healthz",
+      "highScores": {
+        "paths": ["/api/scores"],
+        "list": "tables.*", "name": "name", "score": "score", "date": "date", "detail": "difficulty",
+        "submitPath": "/api/scores"
+      },
+      "controls": [
+        { "keys": "Arrows / WASD", "action": "Dig and move" },
+        { "keys": "Shift", "action": "Grab without moving" },
+        { "keys": "Space / B", "action": "Bomb" },
+        { "keys": "Esc / P", "action": "Pause" }
+      ],
+      "keys": { "up": "ArrowUp", "down": "ArrowDown", "left": "ArrowLeft", "right": "ArrowRight", "a": "Space", "b": "ShiftLeft", "start": "Enter", "select": "Escape" },
+      "source": { "repo": "https://github.com/rom/Dashing-bolders", "build": "make build", "install": ["build/dashing-boulders:dashing-boulders"] }
+    },
+    {
+      "id": "paxmax",
+      "title": "Pax Max",
+      "tagline": "Neon maze chase",
+      "description": "Gobble every dot in glowing mazes while four ghosts hunt you down. Power-ups, themed levels and six difficulties from Super Easy to Insane.",
+      "genre": "Maze",
+      "color": "#ffe14d",
+      "cover": "paxmax.jpg",
+      "players": "1",
+      "tags": ["gamepad", "6 difficulties"],
+      "command": "paxmax",
+      "args": ["--host", "{address}", "--port", "{port}", "--data-dir", "{data}", "--behind-proxy=true"],
+      "healthPath": "/healthz",
+      "nativeGamepad": true,
+      "highScores": {
+        "paths": ["/api/scores?difficulty=all&limit=50"],
+        "list": "scores", "name": "name", "score": "score", "date": "date", "detail": "difficulty",
+        "submitPath": "/api/scores"
+      },
+      "controls": [
+        { "keys": "Arrows / WASD", "action": "Move" },
+        { "keys": "Enter", "action": "Start" },
+        { "keys": "Esc / P", "action": "Pause" },
+        { "keys": "F", "action": "Full screen" }
+      ],
+      "keys": { "up": "ArrowUp", "down": "ArrowDown", "left": "ArrowLeft", "right": "ArrowRight", "a": "Enter", "start": "Enter", "select": "Escape" },
+      "source": { "repo": "https://github.com/rom/Paxmax", "build": "make build", "install": ["bin/paxmax:paxmax"] }
+    },
+    {
+      "id": "stars-n-asteroids",
+      "title": "Stars 'n' Asteroids",
+      "tagline": "Thrust, spin, blast",
+      "description": "Pilot a lone ship through 35 levels in five sectors of drifting rock, saucers and bosses, with procedurally synthesised music. Written in Go and WebAssembly.",
+      "genre": "Shooter",
+      "color": "#5fd4ff",
+      "cover": "stars-n-asteroids.jpg",
+      "players": "1",
+      "tags": ["35 levels", "bosses", "WebAssembly"],
+      "command": "stars_n_asteroids",
+      "args": ["-host", "{address}", "-port", "{port}", "-data", "{data}/scores.json"],
+      "healthPath": "/api/scores",
+      "highScores": {
+        "paths": ["/api/scores"],
+        "list": "scores", "name": "name", "score": "score", "date": "date", "detail": "level", "detailPrefix": "Level ",
+        "submitPath": "/api/scores"
+      },
+      "controls": [
+        { "keys": "Left / Right", "action": "Rotate" },
+        { "keys": "Up", "action": "Thrust" },
+        { "keys": "Space", "action": "Fire" },
+        { "keys": "B", "action": "Nova bomb" },
+        { "keys": "Down", "action": "Space jump" },
+        { "keys": "P", "action": "Pause" }
+      ],
+      "keys": { "up": "ArrowUp", "down": "ArrowDown", "left": "ArrowLeft", "right": "ArrowRight", "a": "Space", "b": "KeyB", "start": "Enter", "select": "KeyP" },
+      "source": { "repo": "https://github.com/rom/Stars_n_Asteroids", "build": "make server", "install": ["bin/server:stars_n_asteroids"] }
+    },
+    {
+      "id": "tetrox",
+      "title": "Tetrox",
+      "tagline": "Stack. Spin. Clear.",
+      "description": "The classic falling-block puzzle, sharpened: 30 levels, hold and ghost pieces, T-spins, themes and six difficulties.",
+      "genre": "Puzzle",
+      "color": "#9b6bff",
+      "cover": "tetrox.jpg",
+      "players": "1",
+      "tags": ["30 levels", "T-spins", "6 difficulties"],
+      "command": "tetrox",
+      "args": ["-listen", "{address}", "-port", "{port}", "-data-dir", "{data}", "-trust-proxy=true", "-drop-caps=false"],
+      "healthPath": "/healthz",
+      "highScores": {
+        "paths": ["/api/scores?difficulty=all"],
+        "list": "scores", "name": "name", "score": "score", "date": "date", "detail": "difficulty",
+        "submitPath": "/api/scores"
+      },
+      "controls": [
+        { "keys": "Left / Right", "action": "Move" },
+        { "keys": "Down", "action": "Soft drop" },
+        { "keys": "Space", "action": "Hard drop" },
+        { "keys": "Up / Z", "action": "Rotate" },
+        { "keys": "C", "action": "Hold" },
+        { "keys": "Esc / P", "action": "Pause" }
+      ],
+      "keys": { "up": "ArrowUp", "down": "ArrowDown", "left": "ArrowLeft", "right": "ArrowRight", "a": "Space", "b": "KeyZ", "x": "KeyC", "start": "Enter", "select": "Escape" },
+      "source": { "repo": "https://github.com/rom/Tetrox", "build": "make build", "install": ["bin/tetrox:tetrox"] }
+    },
+    {
+      "id": "wizard-pinball",
+      "title": "Wizard Pinball",
+      "tagline": "Ten enchanted tables",
+      "description": "Physics pinball with a neon wizard theme: ten tables in 2D or 3D, daily challenges, local and online multiplayer and a table editor.",
+      "genre": "Pinball",
+      "color": "#43f0b0",
+      "cover": "wizard-pinball.jpg",
+      "players": "1-4",
+      "tags": ["gamepad", "multiplayer", "10 tables"],
+      "command": "wizard_pinball",
+      "args": ["-addr", "{address}", "-port", "{port}", "-data", "{data}/highscores.json", "-trust-proxy=true"],
+      "healthPath": "/api/health",
+      "nativeGamepad": true,
+      "highScores": {
+        "paths": [
+          "/api/highscores?table=wizards-tower&difficulty=normal",
+          "/api/highscores?table=crystal-cavern&difficulty=normal",
+          "/api/highscores?table=starfall-arcade&difficulty=normal",
+          "/api/highscores?table=thunder-forge&difficulty=normal",
+          "/api/highscores?table=dragons-keep&difficulty=normal",
+          "/api/highscores?table=clockwork-observatory&difficulty=normal",
+          "/api/highscores?table=arcane-carnival&difficulty=normal",
+          "/api/highscores?table=celestial-citadel&difficulty=normal",
+          "/api/highscores?table=leviathan-depths&difficulty=normal",
+          "/api/highscores?table=grand-arcanum&difficulty=normal"
+        ],
+        "list": "entries", "name": "name", "score": "score", "date": "date", "detail": "table",
+        "submitPath": "/api/highscores"
+      },
+      "controls": [
+        { "keys": "Left / Right Shift", "action": "Flippers" },
+        { "keys": "Space / Down", "action": "Plunger" },
+        { "keys": "Z  /  X", "action": "Nudge" },
+        { "keys": "V", "action": "2D / 3D view" },
+        { "keys": "Esc / P", "action": "Pause" }
+      ],
+      "keys": { "left": "ShiftLeft", "right": "ShiftRight", "down": "Space", "up": "KeyX", "a": "Space", "b": "KeyZ", "start": "Enter", "select": "Escape" },
+      "source": { "repo": "https://github.com/rom/Wizard_Pinball", "build": "make build", "install": ["bin/wizard_pinball:wizard_pinball"] }
+    },
+    {
+      "id": "lords-of-the-lowlands",
+      "title": "Lords of the Lowlands",
+      "tagline": "From the first fire to the farthest stars",
+      "description": "An isometric real-time strategy epic: guide your people from the Dawn Age to the Interstellar Age against AI rivals or other players online, with a campaign and level editor.",
+      "genre": "Strategy",
+      "color": "#e8c06a",
+      "cover": "lords-of-the-lowlands.jpg",
+      "players": "1-8 online",
+      "tags": ["RTS", "online", "campaign"],
+      "command": "lotl-server",
+      "args": ["-listen", "{address}:{port}", "-data", "{data}", "-trust-proxy=true"],
+      "healthPath": "/healthz",
+      "startTimeout": "30s",
+      "highScores": {
+        "paths": ["/api/scores"],
+        "list": "", "name": "name", "score": "score", "date": "date", "detail": "level"
+      },
+      "controls": [
+        { "keys": "Mouse", "action": "Select, command, build" },
+        { "keys": "F1", "action": "Help" },
+        { "keys": "F10", "action": "Game menu" },
+        { "keys": "Enter", "action": "Chat" }
+      ],
+      "keys": { "start": "Enter", "select": "Escape" },
+      "source": { "repo": "https://github.com/rom/Lords_of_the_Lowlands", "build": "make build", "install": ["bin/lotl-server:lotl-server"] }
+    },
+    {
+      "id": "star-defender",
+      "title": "Star Defender",
+      "tagline": "Protect the colonists",
+      "description": "A side-scrolling planet defence shooter in the spirit of the early eighties: blast the invaders before they carry off your colonists, through 30 waves.",
+      "genre": "Shooter",
+      "color": "#ff6b4a",
+      "cover": "star-defender.jpg",
+      "players": "1",
+      "tags": ["30 waves", "WebAssembly"],
+      "command": "star_defender",
+      "args": ["-addr", "{address}:{port}", "-web", "{dir}/web", "-data", "{data}"],
+      "healthPath": "/api/scores",
+      "highScores": {
+        "paths": ["/api/scores?limit=50"],
+        "list": "", "name": "name", "score": "score", "date": "time", "detail": "level", "detailPrefix": "Wave ",
+        "submitPath": "/api/scores"
+      },
+      "controls": [
+        { "keys": "Arrows / WASD", "action": "Fly" },
+        { "keys": "Space / Z", "action": "Fire" },
+        { "keys": "B / X", "action": "Smart bomb" },
+        { "keys": "H / C", "action": "Warp" },
+        { "keys": "P", "action": "Pause" }
+      ],
+      "keys": { "up": "ArrowUp", "down": "ArrowDown", "left": "ArrowLeft", "right": "ArrowRight", "a": "Space", "b": "KeyB", "x": "KeyH", "start": "Enter", "select": "KeyP" },
+      "source": { "repo": "https://github.com/rom/Star_Defender", "build": "make all", "install": ["bin/server:star_defender", "web:web"] }
+    },
+    {
+      "id": "star-invaders",
+      "title": "Star Invaders",
+      "tagline": "Hold the line",
+      "description": "Twenty-five levels of descending alien fleets, bosses and power-ups, six difficulty tiers, a level editor and a live shared defence net.",
+      "genre": "Shooter",
+      "color": "#7cff5f",
+      "cover": "star-invaders.jpg",
+      "players": "1",
+      "tags": ["25 levels", "level editor"],
+      "command": "star-invaders",
+      "args": ["-addr", "{address}:{port}", "-data", "{data}"],
+      "healthPath": "/api/health",
+      "highScores": {
+        "paths": ["/api/scores?limit=50"],
+        "list": "scores", "name": "name", "score": "score", "date": "createdAt", "detail": "difficulty",
+        "submitPath": "/api/scores"
+      },
+      "controls": [
+        { "keys": "Left / Right", "action": "Move" },
+        { "keys": "Space", "action": "Fire" },
+        { "keys": "B", "action": "Smart bomb" },
+        { "keys": "Esc / P", "action": "Pause" }
+      ],
+      "keys": { "left": "ArrowLeft", "right": "ArrowRight", "up": "ArrowUp", "a": "Space", "b": "KeyB", "start": "Enter", "select": "KeyP" },
+      "source": { "repo": "https://github.com/rom/Star_invaders", "build": "make build", "install": ["bin/star-invaders:star-invaders"] }
+    },
+    {
+      "id": "rivets-n-ruin",
+      "title": "Rivets 'n' Ruin",
+      "tagline": "Skim the hull. Wreck the guns.",
+      "description": "Race low over the hull of an enemy capital ship, wreck its turrets and whatever guards the far end, then move on to the next hull. Upgrades, bosses and co-op.",
+      "genre": "Shooter",
+      "color": "#c0c8d8",
+      "cover": "rivets-n-ruin.jpg",
+      "players": "1-2",
+      "tags": ["bosses", "co-op", "upgrades"],
+      "command": "rnr-server",
+      "args": ["-addr", "{address}:{port}", "-dir", "{dir}/site", "-state", "{data}/state", "-accounts", "{data}/accounts", "-rate-limit", "50", "-rate-burst", "200"],
+      "healthPath": "/api/health",
+      "highScores": {
+        "paths": ["/api/scores/top?limit=50&window=all"],
+        "list": "top", "name": "score.name", "score": "score.points", "date": "score.created", "detail": "score.levels", "detailPrefix": "Hull ",
+        "submitPath": "/api/scores"
+      },
+      "controls": [
+        { "keys": "Arrows / WASD", "action": "Fly" },
+        { "keys": "Z / Space", "action": "Fire" },
+        { "keys": "X / Shift", "action": "Secondary" },
+        { "keys": "V", "action": "Jump" },
+        { "keys": "Esc / P", "action": "Pause" }
+      ],
+      "keys": { "up": "ArrowUp", "down": "ArrowDown", "left": "ArrowLeft", "right": "ArrowRight", "a": "KeyZ", "b": "KeyX", "x": "KeyV", "y": "KeyC", "start": "Enter", "select": "KeyP" },
+      "source": {
+        "repo": "https://github.com/rom/rivets_n_ruin",
+        "build": "make build",
+        "install": ["build/rnr-server:rnr-server", "index.html:site/index.html", "src:site/src", "favicon.ico:site/favicon.ico", "apple-touch-icon.png:site/apple-touch-icon.png"]
+      }
+    }
+  ]
+}
