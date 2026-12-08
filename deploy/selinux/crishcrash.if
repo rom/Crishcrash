@@ -1,0 +1,31 @@
+## <summary>Crish Crash match-three game server.</summary>
+
+########################################
+## <summary>
+##	Read Crish Crash configuration files.
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`crishcrash_read_config',`
+	gen_require(`
+		type crishcrash_etc_t;
+	')
+	read_files_pattern($1, crishcrash_etc_t, crishcrash_etc_t)
+')
+
+########################################
+## <summary>
+##	Manage Crish Crash TLS certificates (for certificate deploy hooks).
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`crishcrash_manage_certs',`
+	gen_require(`
+		type crishcrash_cert_t;
+	')
+	manage_files_pattern($1, crishcrash_cert_t, crishcrash_cert_t)
+')

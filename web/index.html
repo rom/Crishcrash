@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="Crish Crash – a sparkling match-three game with gems, metals, stones, fruits, candy and cookies.">
+  <meta name="theme-color" content="#120a2a">
+  <title>Crish Crash</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <div id="app">
+    <aside id="hud" hidden aria-label="Game status">
+      <div class="hud-head">
+        <div>
+          <div id="hud-level" class="hud-level">Level 1</div>
+          <div id="hud-level-name" class="hud-level-name"></div>
+        </div>
+        <span id="hud-diff" class="diff-badge"></span>
+      </div>
+      <div class="hud-stats">
+        <div class="stat stat-score">
+          <span class="stat-label">Score</span>
+          <b id="hud-score" class="stat-value">0</b>
+          <div class="star-bar"><div id="star-fill" class="star-fill"></div><div id="star-marks" class="star-marks"></div></div>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Moves</span>
+          <b id="hud-moves" class="stat-value">0</b>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Lives</span>
+          <b class="stat-value lives"><svg viewBox="0 0 24 24" class="heart" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.4 1.1 4.4 2.5 1-1.4 2.3-2.5 4.4-2.5 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg><span id="hud-lives">3</span></b>
+        </div>
+      </div>
+      <div class="health" title="Health">
+        <div class="health-bar"><div id="hud-health" class="health-fill"></div></div>
+        <span id="hud-health-text" class="health-text"></span>
+        <span id="hud-shield" class="shield" hidden title="Shield active">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/></svg>
+        </span>
+      </div>
+      <div id="hud-mult" class="mult" hidden></div>
+      <h3 class="goals-title">Goals</h3>
+      <ul id="hud-goals" class="goals"></ul>
+    </aside>
+
+    <main id="stage">
+      <canvas id="game" aria-label="Game board" tabindex="0"></canvas>
+      <div id="fps" class="fps" hidden></div>
+    </main>
+
+    <nav id="powerbar" hidden aria-label="Power-ups">
+      <button id="btn-hammer" class="power" type="button" title="Hammer: smash one tile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l9-9M14 4l6 6-3 3-6-6z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="label">Hammer</span><span class="count">0</span>
+      </button>
+      <button id="btn-freeswap" class="power" type="button" title="Free swap: swap without a match">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="label">Free swap</span><span class="count">0</span>
+      </button>
+      <button id="btn-shuffle" class="power" type="button" title="Shuffle the board">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4c4 0 6 10 10 10h4M3 17h4c1.7 0 3-1.8 4.3-4M15 9.5C16 8 16.7 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="label">Shuffle</span><span class="count">0</span>
+      </button>
+      <button id="btn-hint" class="power" type="button" title="Show a hint">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="label">Hint</span>
+      </button>
+      <button id="btn-mute" class="power" type="button" title="Mute">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.5 6.5a7.5 7.5 0 010 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="label">Sound</span>
+      </button>
+      <button id="btn-pause" class="power" type="button" title="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        <span class="label">Pause</span>
+      </button>
+    </nav>
+
+    <section id="screen-title" class="screen title" hidden>
+      <div class="title-inner">
+        <h1 class="logo" aria-label="Crish Crash">
+          <span class="logo-word">Crish</span><span class="logo-word alt">Crash</span>
+        </h1>
+        <p class="tagline">Gems · Metals · Stones · Boulders · Treats</p>
+        <p id="motd" class="motd"></p>
+        <div class="difficulty">
+          <div id="difficulty-picker" class="chips" role="group" aria-label="Difficulty"></div>
+          <p id="difficulty-desc" class="difficulty-desc"></p>
+        </div>
+        <div class="menu">
+          <button id="btn-play" class="btn primary big" type="button">Play</button>
+          <button id="btn-levels" class="btn" type="button">Levels</button>
+          <button id="btn-scores" class="btn" type="button">Top 10</button>
+          <button id="btn-settings" class="btn" type="button">Settings</button>
+          <button id="btn-help" class="btn" type="button">How to play</button>
+        </div>
+        <p class="footer"><span id="version"></span></p>
+      </div>
+    </section>
+
+    <div id="modals"></div>
+    <div id="toasts" aria-live="polite"></div>
+  </div>
+  <noscript>Crish Crash needs JavaScript enabled.</noscript>
+</body>
+</html>
