@@ -1,0 +1,6 @@
+[Unit]
+Description=Reload Crish Crash TLS certificate
+
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl reload crishcrash.service

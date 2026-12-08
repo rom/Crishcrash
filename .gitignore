@@ -1,0 +1,6 @@
+/bin/
+/data/
+/tls/
+*.pp
+deploy/selinux/tmp/
+node_modules/

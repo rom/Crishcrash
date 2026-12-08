@@ -1,0 +1,49 @@
+{
+  "listen": "",
+  "port": 8080,
+  "tls": {
+    "enabled": false,
+    "certFile": "/etc/crishcrash/tls/fullchain.pem",
+    "keyFile": "/etc/crishcrash/tls/privkey.pem",
+    "minVersion": "1.2",
+    "hsts": true,
+    "redirectHttpPort": 0,
+    "acmeWebroot": ""
+  },
+  "dataDir": "./data",
+  "scoresFile": "",
+  "staticDir": "",
+  "readTimeout": "10s",
+  "readHeaderTimeout": "5s",
+  "writeTimeout": "30s",
+  "idleTimeout": "2m",
+  "shutdownTimeout": "10s",
+  "maxBodyBytes": 8192,
+  "maxHeaderBytes": 16384,
+  "trustProxyHeaders": false,
+  "rateLimit": { "requestsPerMinute": 30, "burst": 10 },
+  "logLevel": "info",
+  "logFormat": "text",
+  "accessLog": false,
+  "game": {
+    "defaultDifficulty": "normal",
+    "defaultTheme": "midnight",
+    "maxNameLength": 16,
+    "topN": 10,
+    "maxScoresStored": 500,
+    "maxPointsPerSecond": 2500,
+    "scoreSecret": "",
+    "motd": ""
+  },
+  "sandbox": {
+    "enabled": true,
+    "landlock": true,
+    "seccomp": true,
+    "dropCapabilities": true,
+    "noNewPrivs": true,
+    "user": "",
+    "group": "",
+    "extraReadPaths": [],
+    "strict": false
+  }
+}

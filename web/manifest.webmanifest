@@ -1,0 +1,11 @@
+{
+  "name": "Crish Crash",
+  "short_name": "Crish Crash",
+  "description": "A sparkling match-three game with gems, metals, stones, fruits, candy and cookies.",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0a0820",
+  "theme_color": "#120a2a",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

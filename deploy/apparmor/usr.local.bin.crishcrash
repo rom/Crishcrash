@@ -1,0 +1,39 @@
+# AppArmor profile for the Crish Crash game server (Debian/Ubuntu/SUSE).
+# Install:  sudo cp deploy/apparmor/usr.local.bin.crishcrash /etc/apparmor.d/
+#           sudo apparmor_parser -r /etc/apparmor.d/usr.local.bin.crishcrash
+abi <abi/3.0>,
+include <tunables/global>
+
+profile crishcrash /usr/local/bin/crishcrash flags=(enforce) {
+  include <abstractions/base>
+  include <abstractions/nameservice>
+
+  capability net_bind_service,
+  capability setpcap,
+  capability setuid,
+  capability setgid,
+
+  network inet stream,
+  network inet6 stream,
+  network unix dgram,
+
+  /usr/local/bin/crishcrash mr,
+  /etc/crishcrash/ r,
+  /etc/crishcrash/** r,
+  /etc/letsencrypt/live/** r,
+  /etc/letsencrypt/archive/** r,
+  owner /var/lib/crishcrash/ rw,
+  owner /var/lib/crishcrash/** rwk,
+  owner /var/lib/private/crishcrash/ rw,
+  owner /var/lib/private/crishcrash/** rwk,
+  /proc/sys/net/core/somaxconn r,
+  /sys/kernel/mm/transparent_hugepage/hpage_pmd_size r,
+  owner /proc/@{pid}/** r,
+
+  deny /bin/** x,
+  deny /usr/bin/** x,
+  deny /usr/sbin/** x,
+  deny ptrace,
+  deny mount,
+  deny /proc/sys/kernel/** w,
+}

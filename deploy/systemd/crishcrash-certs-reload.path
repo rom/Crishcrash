@@ -1,0 +1,12 @@
+# Reloads the game server when the TLS certificate in /etc/crishcrash/tls changes
+# (e.g. after a Let's Encrypt renewal). Enable with:
+#   systemctl enable --now crishcrash-certs-reload.path
+[Unit]
+Description=Watch Crish Crash TLS certificate for changes
+
+[Path]
+PathChanged=/etc/crishcrash/tls/fullchain.pem
+Unit=crishcrash-certs-reload.service
+
+[Install]
+WantedBy=multi-user.target

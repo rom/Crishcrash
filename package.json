@@ -1,0 +1,9 @@
+{
+  "name": "crishcrash-client",
+  "private": true,
+  "type": "module",
+  "description": "Browser client of Crish Crash (plain ES modules, no build step). Only used for running the logic unit tests with node.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

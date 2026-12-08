@@ -1,0 +1,100 @@
+# systemd unit for Crish Crash with extensive sandboxing.
+# Install: see docs/installation.md (scripts/install.sh does it for you).
+# Check the exposure score with:  systemd-analyze security crishcrash.service
+[Unit]
+Description=Crish Crash match-three game server
+Documentation=file:///usr/share/doc/crishcrash/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/crishcrash -config /etc/crishcrash/config.json
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=2s
+
+# --- identity ---------------------------------------------------------------
+# Dedicated unprivileged system user (created by scripts/install.sh). A fixed
+# user (instead of DynamicUser=) lets the TLS key be group readable, so renewed
+# certificates can be hot-reloaded with SIGHUP.
+User=crishcrash
+Group=crishcrash
+# /var/lib/crishcrash (owned by the dynamic user, 0700)
+StateDirectory=crishcrash
+StateDirectoryMode=0700
+# /etc/crishcrash is read only; TLS keys go to /etc/crishcrash/tls
+ConfigurationDirectory=crishcrash
+ConfigurationDirectoryMode=0750
+UMask=0077
+
+# --- capabilities -------------------------------------------------------------
+# Only needed when binding a port < 1024 (e.g. 443). The server drops it itself
+# right after binding. Remove both lines for an unprivileged port such as 8080.
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+SecureBits=noroot-locked
+
+# --- file system ----------------------------------------------------------------
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+DevicePolicy=closed
+ProtectProc=invisible
+ProcSubset=pid
+ReadWritePaths=/var/lib/crishcrash
+# Let's Encrypt certificates (copied by scripts/letsencrypt.sh deploy hook)
+ReadOnlyPaths=-/etc/crishcrash
+InaccessiblePaths=-/root -/boot -/media -/mnt -/srv -/opt
+TemporaryFileSystem=/var/cache /var/log /var/spool
+
+# --- kernel ------------------------------------------------------------------------
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RemoveIPC=yes
+KeyringMode=private
+PrivateUsers=no
+# PrivateUsers=yes is incompatible with binding privileged ports via ambient
+# capabilities; enable it when you listen on a port >= 1024 and removed the
+# capability lines above.
+
+# --- namespaces / network ------------------------------------------------------------
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# Optional: only allow traffic on the game ports (uncomment and adapt)
+#IPAddressDeny=any
+#IPAddressAllow=0.0.0.0/0 ::/0
+SocketBindDeny=any
+SocketBindAllow=tcp:80
+SocketBindAllow=tcp:443
+SocketBindAllow=tcp:8080
+SocketBindAllow=tcp:8443
+
+# --- system calls ------------------------------------------------------------------
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources @mount @debug @cpu-emulation @obsolete @raw-io @reboot @swap @module @clock
+# re-allow what the built-in sandbox needs to confine itself further
+SystemCallFilter=setrlimit prlimit64 capset prctl seccomp landlock_create_ruleset landlock_add_rule landlock_restrict_self
+SystemCallErrorNumber=EPERM
+
+# --- resources -----------------------------------------------------------------------
+LimitNOFILE=8192
+LimitNPROC=256
+LimitCORE=0
+TasksMax=256
+MemoryMax=256M
+CPUQuota=200%
+
+[Install]
+WantedBy=multi-user.target

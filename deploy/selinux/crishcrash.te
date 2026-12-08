@@ -1,0 +1,81 @@
+# SELinux policy module for the Crish Crash game server.
+# Build & install: deploy/selinux/build.sh   (needs selinux-policy-devel)
+policy_module(crishcrash, 1.0.0)
+
+########################################
+# Declarations
+########################################
+
+type crishcrash_t;
+type crishcrash_exec_t;
+init_daemon_domain(crishcrash_t, crishcrash_exec_t)
+
+# configuration (read only)
+type crishcrash_etc_t;
+files_config_file(crishcrash_etc_t)
+
+# TLS certificate and key (read only, separate so other services cannot read the key)
+type crishcrash_cert_t;
+files_type(crishcrash_cert_t)
+
+# persistent state: high scores and token secret
+type crishcrash_var_lib_t;
+files_type(crishcrash_var_lib_t)
+
+# the game port(s); label them with:
+#   semanage port -a -t crishcrash_port_t -p tcp 8080
+type crishcrash_port_t;
+corenet_port(crishcrash_port_t)
+
+# the unit file
+type crishcrash_unit_file_t;
+systemd_unit_file(crishcrash_unit_file_t)
+
+########################################
+# Local policy
+########################################
+
+# no execution of anything but our own binary, no ptrace, no module loading
+allow crishcrash_t self:process { signal_perms setrlimit setcap getcap getsched };
+allow crishcrash_t self:capability { net_bind_service setpcap setuid setgid };
+dontaudit crishcrash_t self:capability { dac_override dac_read_search sys_admin };
+
+# networking: listen on the game port only, no outbound connections
+allow crishcrash_t self:tcp_socket create_stream_socket_perms;
+allow crishcrash_t self:udp_socket create_socket_perms;
+allow crishcrash_t self:unix_dgram_socket create_socket_perms;
+corenet_tcp_bind_generic_node(crishcrash_t)
+allow crishcrash_t crishcrash_port_t:tcp_socket name_bind;
+corenet_tcp_bind_http_port(crishcrash_t)
+corenet_tcp_bind_http_cache_port(crishcrash_t)
+corenet_sendrecv_all_client_packets(crishcrash_t)
+
+# files
+read_files_pattern(crishcrash_t, crishcrash_etc_t, crishcrash_etc_t)
+list_dirs_pattern(crishcrash_t, crishcrash_etc_t, crishcrash_etc_t)
+read_files_pattern(crishcrash_t, crishcrash_cert_t, crishcrash_cert_t)
+read_lnk_files_pattern(crishcrash_t, crishcrash_cert_t, crishcrash_cert_t)
+list_dirs_pattern(crishcrash_t, crishcrash_cert_t, crishcrash_cert_t)
+manage_files_pattern(crishcrash_t, crishcrash_var_lib_t, crishcrash_var_lib_t)
+manage_dirs_pattern(crishcrash_t, crishcrash_var_lib_t, crishcrash_var_lib_t)
+files_var_lib_filetrans(crishcrash_t, crishcrash_var_lib_t, { dir file })
+
+# basic runtime needs of a static Go binary
+kernel_read_system_state(crishcrash_t)
+kernel_read_kernel_sysctls(crishcrash_t)
+dev_read_urand(crishcrash_t)
+dev_read_rand(crishcrash_t)
+files_read_etc_files(crishcrash_t)
+miscfiles_read_localization(crishcrash_t)
+sysnet_read_config(crishcrash_t)
+logging_send_syslog_msg(crishcrash_t)
+fs_getattr_all_fs(crishcrash_t)
+auth_read_passwd(crishcrash_t)
+
+# Let's Encrypt live directory (when the config points there directly)
+optional_policy(`
+	gen_require(`
+		type cert_t;
+	')
+	miscfiles_read_generic_certs(crishcrash_t)
+')

@@ -1,0 +1,18 @@
+{
+  "port": 443,
+  "tls": {
+    "enabled": true,
+    "certFile": "/etc/crishcrash/tls/fullchain.pem",
+    "keyFile": "/etc/crishcrash/tls/privkey.pem",
+    "minVersion": "1.2",
+    "hsts": true,
+    "redirectHttpPort": 80,
+    "acmeWebroot": "/var/lib/crishcrash/acme"
+  },
+  "dataDir": "/var/lib/crishcrash",
+  "logFormat": "json",
+  "accessLog": true,
+  "rateLimit": { "requestsPerMinute": 30, "burst": 10 },
+  "game": { "defaultDifficulty": "normal", "motd": "Welcome to Crish Crash!" },
+  "sandbox": { "enabled": true, "strict": true }
+}
