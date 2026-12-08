@@ -43,6 +43,7 @@ input, select { font: inherit; }
 #app {
   position: fixed;
   inset: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   display: grid;
   grid-template-areas: "stage";
   grid-template-columns: 1fr;
@@ -59,12 +60,14 @@ body.playing #app {
 #hud { grid-area: hud; }
 #powerbar { grid-area: power; }
 
-@media (min-width: 900px) and (min-aspect-ratio: 11/10) {
+@media (min-width: 700px) and (min-aspect-ratio: 11/10) {
   body.playing #app {
     grid-template-areas: "hud stage" "power stage";
     grid-template-columns: minmax(270px, 320px) 1fr;
     grid-template-rows: 1fr auto;
   }
+  nav#powerbar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px; }
+  nav#powerbar .power { min-width: 0; }
 }
 
 /* ---- panels / HUD ------------------------------------------------------- */
@@ -130,7 +133,7 @@ body.playing #app {
 .goal.done .goal-text { color: var(--good); }
 
 /* compact HUD in portrait / small screens */
-@media not all and (min-width: 900px) and (min-aspect-ratio: 11/10) {
+@media not all and (min-width: 700px) and (min-aspect-ratio: 11/10) {
   #hud { margin: 6px 6px 0; padding: 8px 10px; gap: 6px; max-height: 38vh; }
   .hud-stats { grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; }
   .stat { padding: 4px 8px; }
@@ -179,8 +182,8 @@ body.playing #app {
 
 /* ---- title screen ------------------------------------------------------------ */
 
-.screen { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 20px; overflow: auto; }
-.title-inner { text-align: center; max-width: 720px; width: 100%; animation: rise .6s ease both; }
+.screen { position: fixed; inset: 0; z-index: 5; display: flex; padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); overflow: auto; -webkit-overflow-scrolling: touch; }
+.title-inner { margin: auto; text-align: center; max-width: 720px; width: 100%; animation: rise .6s ease both; }
 .logo { margin: 0; font: 900 clamp(3.2rem, 12vw, 7.5rem)/0.95 var(--display); letter-spacing: -.02em; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .25em; }
 .logo-word {
   background: linear-gradient(100deg, #fff7ad 0%, #ffd84d 14%, #ff8a1f 28%, #ff2d55 43%, #b04dff 58%, #3d6bff 73%, #5ce1e6 87%, #fff7ad 100%);
@@ -209,7 +212,7 @@ body.playing #app {
 }
 .modal.closing { animation: fade .18s ease reverse forwards; pointer-events: none; }
 .dialog {
-  width: min(560px, 100%); max-height: calc(100vh - 28px); overflow: auto; padding: 22px 24px;
+  width: min(560px, 100%); max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); overflow: auto; padding: 22px 24px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--panel-solid) 92%, white 8%), var(--panel-solid));
   border: 1px solid var(--panel-border); border-radius: calc(var(--radius) + 6px); box-shadow: var(--shadow), 0 0 0 1px rgba(255,255,255,.04) inset;
   animation: pop .32s cubic-bezier(.2, 1.4, .4, 1);
@@ -330,3 +333,88 @@ body.playing #app {
 .reduced-motion *, .reduced-motion *::before, .reduced-motion *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
 
 [hidden] { display: none !important; }
+
+/* ---- responsive overrides (kept last so they win over the base rules) ---- */
+
+/* narrow phones: let goal labels wrap instead of cutting them off */
+@media (max-width: 420px) {
+  .goals { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+  .goal-label { white-space: normal; line-height: 1.1; font-size: .7rem; }
+  #powerbar .power .label { font-size: .58rem; }
+}
+
+/* tablets in portrait: roomier HUD and power bar */
+@media (min-width: 700px) and (max-aspect-ratio: 11/10) {
+  #hud { margin: 10px 10px 0; padding: 12px 16px; gap: 8px; }
+  .hud-level { font-size: 1.5rem; }
+  .hud-level-name { font-size: 1rem; }
+  .stat { padding: 6px 12px; }
+  .stat-value { font-size: 1.5rem; }
+  .goal-label { font-size: .9rem; }
+  .goal .icon, .goal-glyph { width: 30px; height: 30px; font-size: 18px; }
+  .goal { grid-template-columns: 30px 1fr auto; }
+  nav#powerbar { margin: 0 10px 10px; gap: 8px; padding: 8px; }
+  nav#powerbar .power { padding: 10px 4px 8px; }
+  nav#powerbar .power svg { width: 28px; height: 28px; }
+  #powerbar .power .label { font-size: .8rem; }
+}
+
+/* phones in landscape: HUD left, board centre, power-ups as a vertical strip right */
+@media (orientation: landscape) and (max-height: 560px) {
+  body.playing #app {
+    grid-template-areas: "hud stage power";
+    grid-template-columns: minmax(180px, 28vw) 1fr auto;
+    grid-template-rows: 1fr;
+  }
+  #hud { margin: 6px 0 6px 6px; padding: 8px 10px; gap: 5px; max-height: none; }
+  .hud-level { font-size: 1.05rem; }
+  .hud-level-name { font-size: .78rem; }
+  .diff-badge { font-size: .62rem; padding: 3px 6px; }
+  .hud-stats { grid-template-columns: 1fr 1fr; gap: 4px; }
+  .stat-score { grid-column: 1 / -1; }
+  .stat { padding: 3px 8px; }
+  .stat-label { font-size: .6rem; }
+  .stat-value { font-size: 1rem; }
+  .health-bar { height: 10px; }
+  .health-text { font-size: .7rem; min-width: 0; }
+  .goals-title { display: none; }
+  .goals { grid-template-columns: 1fr; gap: 3px; }
+  .goal { grid-template-columns: 20px 1fr auto; gap: 6px; padding: 2px 6px 2px 3px; }
+  .goal .icon, .goal-glyph { width: 20px; height: 20px; font-size: 13px; }
+  .goal-label { font-size: .7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .goal-text { font-size: .75rem; }
+  nav#powerbar {
+    margin: 6px 6px 6px 0; padding: 5px; display: flex; flex-direction: column; justify-content: space-evenly; gap: 4px;
+  }
+  nav#powerbar .power { min-width: 0; width: 48px; flex: 1 1 0; max-height: 60px; justify-content: center; padding: 4px; }
+  nav#powerbar .power svg { width: 22px; height: 22px; }
+  #powerbar .power .label { display: none; }
+  nav#powerbar .power .count { top: -4px; right: -4px; min-width: 17px; height: 17px; font-size: .64rem; }
+  #toasts { bottom: 16px; }
+  .screen { padding: 10px; }
+  .logo { font-size: clamp(2.4rem, 13vh, 4.4rem); }
+  .tagline { margin: 4px 0 0; font-size: .7rem; }
+  .difficulty { margin: 8px auto 4px; }
+  .chip { padding: 5px 11px; font-size: .85rem; }
+  .menu { flex-direction: row; flex-wrap: wrap; justify-content: center; margin-top: 8px; gap: 8px; }
+  .menu .btn:not(.big) { min-width: 0; padding: 8px 16px; }
+  .btn.big { font-size: 1.1rem; padding: 10px 40px; }
+  .footer { margin-top: 8px; }
+  .big-stars { font-size: 44px; margin: 0 0 4px; }
+  .dialog { padding: 14px 18px; }
+  .dialog h2 { font-size: 1.3rem; }
+  .dialog-buttons { margin-top: 10px; }
+}
+
+/* short portrait phones (iPhone SE class): tighten the title screen */
+@media (orientation: portrait) and (max-height: 700px) {
+  .logo { font-size: clamp(2.6rem, 15vw, 4.2rem); }
+  .tagline { letter-spacing: .15em; font-size: .7rem; }
+  .difficulty { margin: 10px auto 6px; }
+  .chip { padding: 6px 12px; font-size: .9rem; }
+  .menu { margin-top: 10px; gap: 7px; }
+  .menu .btn:not(.big) { padding: 8px 22px; }
+  .btn.big { font-size: 1.2rem; padding: 11px 48px; }
+  .footer { margin-top: 10px; }
+}
+
