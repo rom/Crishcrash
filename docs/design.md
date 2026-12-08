@@ -173,6 +173,15 @@ wins the game.
   special creation, line zap, bomb, prism shimmer, treat sparkle, life, heal,
   shield, damage, explosion, ice, stone, cage, bomb tick, defuse, shuffle,
   hammer, star and coin sounds.
+* **Responsive layout**: the board canvas fills whatever space is left and
+  sizes its cells to fit. Landscape screens at least 700 px wide get a
+  sidebar for the status panel and power‑ups. Portrait screens get a compact
+  status bar on top and a six‑button power‑up row at the bottom. Tablets in
+  portrait get larger text. Short landscape screens (phones) get a slim
+  status column and a vertical, icon‑only power‑up strip, so the board keeps
+  the full height. The title screen gets compact spacing on short screens and
+  scrolls if it still doesn't fit. The layout respects the safe‑area insets
+  (notch, home indicator).
 * **Accessibility**: colour‑blind palette, symbol overlay, high contrast
   theme, reduced motion (honours `prefers-reduced-motion`), adjustable
   animation speed and particle amount, full keyboard control with rebindable

@@ -50,6 +50,14 @@ the difficulty table – or press **How to play** in the game.
 | Mute everything | M |
 | Music on/off | N |
 
+### Phones and tablets
+
+Crish Crash works in any orientation. Drag a piece onto a neighbour, or tap
+two neighbouring pieces, to swap them. On a phone in landscape the power‑ups
+sit in a vertical strip at the right edge and show icons only. On a phone or
+tablet you can also add the game to your home screen. It then opens full
+screen, like an app.
+
 ## Top 10
 
 **Top 10** on the title screen shows the best scores overall and per
