@@ -19,6 +19,7 @@ moves, shields, multipliers and power‑ups.
 * top 10 list (overall and per difficulty)
 * settings: themes, palettes incl. colour‑blind safe, keyboard bindings,
   volumes, animation speed, reduced motion …
+* English and Swedish: follows the browser, or pick a flag in the top right corner
 * responsive layout for desktops, tablets and phones, in portrait and landscape
 * mouse, touch and full keyboard control
 * configuration via JSON file, environment and command line (including the port)

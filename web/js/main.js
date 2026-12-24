@@ -8,11 +8,14 @@ import { UI } from './ui.js';
 import { Input } from './input.js';
 import { loadSettings, saveSettings, THEMES } from './settings.js';
 import { api } from './api.js';
+import { pickLang, setLang, t } from './i18n.js';
+import { mountFlags } from './flags.js';
 
 class App {
   constructor() {
     this.config = { topN: 10, maxNameLength: 16 };
     this.settings = loadSettings();
+    setLang(pickLang(this.settings.lang)); // before the page is filled in
   }
 
   async boot() {
@@ -32,6 +35,7 @@ class App {
     this.ui = new UI(this);
     this.game = new Game({ renderer: this.renderer, audio: this.audio, ui: this.ui, settings: this.settings });
     this.applySettings();
+    mountFlags((lang) => this.updateSettings({ lang }));
 
     this.input = new Input(this.canvas, {
       cellAt: (x, y) => this.renderer.cellAt(x, y),
@@ -131,6 +135,6 @@ if (new URLSearchParams(location.search).has('debug')) window.__app = app;
 window.addEventListener('DOMContentLoaded', () => {
   app.boot().catch((e) => {
     console.error(e);
-    document.body.textContent = `Failed to start: ${e.message}`;
+    document.body.textContent = t('Failed to start: {error}', { error: e.message });
   });
 });

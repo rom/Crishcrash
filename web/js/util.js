@@ -1,5 +1,7 @@
 // Small shared helpers: seeded RNG, easing, math.
 
+import { locale } from './i18n.js';
+
 /** mulberry32 seeded PRNG. Returns a function producing [0,1). */
 export function makeRng(seed) {
   let a = seed >>> 0;
@@ -85,7 +87,7 @@ export function shade(hex, amt) {
 }
 
 export function formatNumber(n) {
-  return Math.round(n).toLocaleString('en-US');
+  return Math.round(n).toLocaleString(locale());
 }
 
 export function escapeHtml(s) {

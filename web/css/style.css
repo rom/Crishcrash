@@ -418,3 +418,14 @@ body.playing #app {
   .footer { margin-top: 10px; }
 }
 
+/* ---- language flags (flags.css) -------------------------------------------- */
+
+/* keep their corner free: the FPS counter goes to the left of them, and on
+   narrow screens the title and the dialogs start below them */
+.fps { right: 100px; }
+@media (max-width: 960px) {
+  #screen-title { padding-top: calc(48px + env(safe-area-inset-top)); }
+  #modals .modal { padding-top: calc(52px + env(safe-area-inset-top)); }
+  .dialog { max-height: calc(100vh - 66px - env(safe-area-inset-top)); max-height: calc(100dvh - 66px - env(safe-area-inset-top)); }
+  body:has(.modal) #hud, body:has(.modal) #powerbar { visibility: hidden; }
+}

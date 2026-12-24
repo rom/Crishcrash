@@ -1,21 +1,23 @@
 // Player settings persisted in localStorage.
 
+import { N_, t } from './i18n.js';
+
 const STORAGE_KEY = 'crishcrash.settings.v1';
 const PROGRESS_KEY = 'crishcrash.progress.v1';
 
 export const ACTIONS = [
-  { id: 'up', label: 'Move cursor up' },
-  { id: 'down', label: 'Move cursor down' },
-  { id: 'left', label: 'Move cursor left' },
-  { id: 'right', label: 'Move cursor right' },
-  { id: 'select', label: 'Select / swap' },
-  { id: 'hint', label: 'Show hint' },
-  { id: 'hammer', label: 'Use hammer' },
-  { id: 'freeSwap', label: 'Use free swap' },
-  { id: 'shuffle', label: 'Use shuffle' },
-  { id: 'pause', label: 'Pause / menu' },
-  { id: 'mute', label: 'Mute all sound' },
-  { id: 'music', label: 'Toggle music' },
+  { id: 'up', label: N_('Move cursor up') },
+  { id: 'down', label: N_('Move cursor down') },
+  { id: 'left', label: N_('Move cursor left') },
+  { id: 'right', label: N_('Move cursor right') },
+  { id: 'select', label: N_('Select / swap') },
+  { id: 'hint', label: N_('Show hint') },
+  { id: 'hammer', label: N_('Use hammer') },
+  { id: 'freeSwap', label: N_('Use free swap') },
+  { id: 'shuffle', label: N_('Use shuffle') },
+  { id: 'pause', label: N_('Pause / menu') },
+  { id: 'mute', label: N_('Mute all sound') },
+  { id: 'music', label: N_('Toggle music') },
 ];
 
 export const DEFAULT_KEYS = {
@@ -34,13 +36,13 @@ export const DEFAULT_KEYS = {
 };
 
 export const THEMES = {
-  midnight: { name: 'Midnight', board: 'rgba(12,16,40,0.55)', cellA: 'rgba(255,255,255,0.06)', cellB: 'rgba(255,255,255,0.02)', accent: '#7c5cff', levelBg: true },
-  aurora: { name: 'Aurora', board: 'rgba(5,30,35,0.5)', cellA: 'rgba(120,255,220,0.08)', cellB: 'rgba(120,255,220,0.03)', accent: '#2ee6b6', levelBg: true },
-  candy: { name: 'Candy', board: 'rgba(255,240,250,0.45)', cellA: 'rgba(255,120,190,0.18)', cellB: 'rgba(255,255,255,0.25)', accent: '#ff4fa3', levelBg: true, tint: 'rgba(255,170,220,0.25)' },
-  ocean: { name: 'Ocean', board: 'rgba(0,30,70,0.5)', cellA: 'rgba(80,170,255,0.1)', cellB: 'rgba(80,170,255,0.04)', accent: '#2f9bff', levelBg: true, tint: 'rgba(0,80,160,0.25)' },
-  forest: { name: 'Forest', board: 'rgba(10,35,15,0.55)', cellA: 'rgba(150,255,120,0.08)', cellB: 'rgba(150,255,120,0.03)', accent: '#6bd94f', levelBg: true, tint: 'rgba(20,90,30,0.25)' },
-  retro: { name: 'Retro Arcade', board: 'rgba(0,0,0,0.75)', cellA: 'rgba(0,255,140,0.1)', cellB: 'rgba(0,255,140,0.03)', accent: '#00ff8c', levelBg: false, retro: true },
-  contrast: { name: 'High Contrast', board: '#000000', cellA: '#1e1e1e', cellB: '#111111', accent: '#ffff00', levelBg: false, contrast: true },
+  midnight: { name: N_('Midnight'), board: 'rgba(12,16,40,0.55)', cellA: 'rgba(255,255,255,0.06)', cellB: 'rgba(255,255,255,0.02)', accent: '#7c5cff', levelBg: true },
+  aurora: { name: N_('Aurora'), board: 'rgba(5,30,35,0.5)', cellA: 'rgba(120,255,220,0.08)', cellB: 'rgba(120,255,220,0.03)', accent: '#2ee6b6', levelBg: true },
+  candy: { name: N_('Candy'), board: 'rgba(255,240,250,0.45)', cellA: 'rgba(255,120,190,0.18)', cellB: 'rgba(255,255,255,0.25)', accent: '#ff4fa3', levelBg: true, tint: 'rgba(255,170,220,0.25)' },
+  ocean: { name: N_('Ocean'), board: 'rgba(0,30,70,0.5)', cellA: 'rgba(80,170,255,0.1)', cellB: 'rgba(80,170,255,0.04)', accent: '#2f9bff', levelBg: true, tint: 'rgba(0,80,160,0.25)' },
+  forest: { name: N_('Forest'), board: 'rgba(10,35,15,0.55)', cellA: 'rgba(150,255,120,0.08)', cellB: 'rgba(150,255,120,0.03)', accent: '#6bd94f', levelBg: true, tint: 'rgba(20,90,30,0.25)' },
+  retro: { name: N_('Retro Arcade'), board: 'rgba(0,0,0,0.75)', cellA: 'rgba(0,255,140,0.1)', cellB: 'rgba(0,255,140,0.03)', accent: '#00ff8c', levelBg: false, retro: true },
+  contrast: { name: N_('High Contrast'), board: '#000000', cellA: '#1e1e1e', cellB: '#111111', accent: '#ffff00', levelBg: false, contrast: true },
 };
 
 export const DEFAULTS = {
@@ -59,6 +61,7 @@ export const DEFAULTS = {
   hints: true,
   reducedMotion: false,
   showFps: false,
+  lang: '', // en | sv | '' = as the browser
   keys: DEFAULT_KEYS,
 };
 
@@ -109,7 +112,7 @@ export function keyLabel(code) {
     .replace(/^Key/, '')
     .replace(/^Digit/, '')
     .replace(/^Arrow(.*)/, (m, d) => ({ Up: '↑', Down: '↓', Left: '←', Right: '→' })[d])
-    .replace('Space', 'Space')
+    .replace('Space', t('Space'))
     .replace('Escape', 'Esc');
 }
 

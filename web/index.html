@@ -9,6 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/flags.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -16,7 +17,7 @@
     <aside id="hud" hidden aria-label="Game status">
       <div class="hud-head">
         <div>
-          <div id="hud-level" class="hud-level">Level 1</div>
+          <div id="hud-level" class="hud-level"></div>
           <div id="hud-level-name" class="hud-level-name"></div>
         </div>
         <span id="hud-diff" class="diff-badge"></span>
@@ -82,7 +83,7 @@
 
     <section id="screen-title" class="screen title" hidden>
       <div class="title-inner">
-        <h1 class="logo" aria-label="Crish Crash">
+        <h1 class="logo" aria-label="Crish Crash" translate="no">
           <span class="logo-word">Crish</span><span class="logo-word alt">Crash</span>
         </h1>
         <p class="tagline">Gems · Metals · Stones · Boulders · Treats</p>
@@ -105,6 +106,6 @@
     <div id="modals"></div>
     <div id="toasts" aria-live="polite"></div>
   </div>
-  <noscript>Crish Crash needs JavaScript enabled.</noscript>
+  <noscript>Crish Crash needs JavaScript enabled. · <span lang="sv">Crish Crash kräver JavaScript.</span></noscript>
 </body>
 </html>
