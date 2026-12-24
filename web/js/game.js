@@ -5,7 +5,8 @@ import { Board } from './board.js';
 import { LEVELS, levelParams, DIFF_BY_ID } from './levels.js';
 import { BONUSES, BONUS_BY_ID, KINDS } from './pieces.js';
 import { Tweens } from './anim.js';
-import { Ease, makeRng, weightedPick } from './util.js';
+import { Ease, formatNumber, makeRng, weightedPick } from './util.js';
+import { t } from './i18n.js';
 import { loadProgress, saveProgress } from './settings.js';
 import { api } from './api.js';
 
@@ -225,10 +226,10 @@ export class Game {
       this.mode = null;
     } else if (this.powerups[m] > 0) {
       this.mode = m;
-      this.ui.toast(m === 'hammer' ? 'Hammer ready: pick a tile to smash' : 'Free swap: your next swap needs no match', 'info');
+      this.ui.toast(m === 'hammer' ? t('Hammer ready: pick a tile to smash') : t('Free swap: your next swap needs no match'), 'info');
       this.audio.sfx('select');
     } else {
-      this.ui.toast(`No ${m === 'hammer' ? 'hammer' : 'free swap'} charges left`, 'warn');
+      this.ui.toast(m === 'hammer' ? t('No hammer charges left') : t('No free swap charges left'), 'warn');
       this.audio.sfx('invalid');
     }
     this.r.hammerMode = this.mode === 'hammer';
@@ -294,7 +295,7 @@ export class Game {
         this.powerups.freeSwap--;
         this.mode = null;
         this.moves--;
-        this.r.text(b[0], b[1], 'Free swap!', '#9ef');
+        this.r.text(b[0], b[1], t('Free swap!'), '#9ef');
         await this.endTurn();
         return;
       }
@@ -305,7 +306,7 @@ export class Game {
       this.audio.sfx('invalid');
       const pen = this.diff.invalid;
       if (pen > 0) {
-        this.damage(pen, 'Invalid move');
+        this.damage(pen, t('Invalid move'));
         if (this.health <= 0) { await this.fail('health'); return; }
       }
       this.busy = false;
@@ -498,7 +499,7 @@ export class Game {
     for (const d of ev.defused) {
       this.bombsDefused++;
       this.addScore(250, d.x, d.y, '#7f7');
-      R.text(d.x, d.y + 0.4, 'Defused!', '#7f7', 0.7);
+      R.text(d.x, d.y + 0.4, t('Defused!'), '#7f7', 0.7);
     }
     if (ev.defused.length) this.audio.sfx('defuse');
     // bonuses: fly up and queue their effect
@@ -528,7 +529,7 @@ export class Game {
     if (v <= 0) return;
     if (this.shield) {
       this.shield = false;
-      this.ui.toast('Shield absorbed the damage!', 'good');
+      this.ui.toast(t('Shield absorbed the damage!'), 'good');
       this.audio.sfx('shield');
       this.updateHud();
       return;
@@ -567,7 +568,7 @@ export class Game {
       this.audio.sfx('explode');
       this.r.flashIt(0.6, '#ff4000');
       this.r.shakeIt(20);
-      this.damage(25 * exploded.length, exploded.length > 1 ? `${exploded.length} bombs exploded` : 'A bomb exploded');
+      this.damage(25 * exploded.length, exploded.length > 1 ? t('{n} bombs exploded', { n: exploded.length }) : t('A bomb exploded'));
       await this.tw.wait(350);
       await this.cascade(1);
     }
@@ -576,7 +577,7 @@ export class Game {
     }
     if (this.mult.turns > 0 && --this.mult.turns === 0) {
       this.mult.factor = 1;
-      this.ui.toast('Score multiplier ended', 'info');
+      this.ui.toast(t('Score multiplier ended'), 'info');
     }
     this.updateHud();
 
@@ -585,7 +586,7 @@ export class Game {
     if (this.moves <= 0) { await this.fail('moves'); return; }
 
     if (this.board.findMoves().length === 0) {
-      this.r.bigText('No moves - shuffling!', '#9cf');
+      this.r.bigText(t('No moves - shuffling!'), '#9cf');
       await this.tw.wait(500);
       await this.doShuffle();
     }
@@ -630,7 +631,7 @@ export class Game {
   async useShuffle() {
     if (!this.canAct()) return;
     if (this.powerups.shuffle <= 0) {
-      this.ui.toast('No shuffle charges left', 'warn');
+      this.ui.toast(t('No shuffle charges left'), 'warn');
       this.audio.sfx('invalid');
       return;
     }
@@ -649,7 +650,7 @@ export class Game {
       : eff.id;
     const info = BONUS_BY_ID[eff.id];
     const R = this.r;
-    let msg = info.desc;
+    let msg = t(info.desc);
     let ev = null;
     switch (id) {
       case 'cherry': this.addScore(300, eff.x, eff.y); break;
@@ -667,7 +668,7 @@ export class Game {
       case 'lemon': {
         const d = this.board.defuseAll();
         this.bombsDefused += d.length;
-        for (const b of d) R.text(b.x, b.y, 'Defused!', '#7f7', 0.7);
+        for (const b of d) R.text(b.x, b.y, t('Defused!'), '#7f7', 0.7);
         this.audio.sfx('defuse');
         break;
       }
@@ -720,8 +721,8 @@ export class Game {
       case 'starcookie': this.mult = { factor: 3, turns: 2 }; break;
       default: break;
     }
-    if (eff.id === 'fortune') msg = `Fortune: ${BONUS_BY_ID[id].desc}`;
-    this.ui.bonusToast(eff.id, info.name, msg);
+    if (eff.id === 'fortune') msg = t('Fortune: {text}', { text: t(BONUS_BY_ID[id].desc) });
+    this.ui.bonusToast(eff.id, t(info.name), msg);
     this.updateHud();
     await this.tw.wait(250);
     return ev && (ev.cleared.length || ev.ice.length || ev.rocks.length || ev.bonuses.length) ? ev : null;
@@ -733,16 +734,16 @@ export class Game {
     const B = this.board;
     return this.level.goals.map((g) => {
       switch (g.type) {
-        case 'score': return { g, done: this.levelScore >= g.target, text: `${Math.min(this.levelScore, g.target).toLocaleString()} / ${g.target.toLocaleString()}`, label: 'Score' };
+        case 'score': return { g, done: this.levelScore >= g.target, text: `${formatNumber(Math.min(this.levelScore, g.target))} / ${formatNumber(g.target)}`, label: t('Score') };
         case 'collect': {
           const n = this.collected[g.kind] || 0;
-          return { g, done: n >= g.count, text: `${Math.min(n, g.count)} / ${g.count}`, label: KINDS[g.kind].name, kind: g.kind };
+          return { g, done: n >= g.count, text: `${Math.min(n, g.count)} / ${g.count}`, label: t(KINDS[g.kind].name), kind: g.kind };
         }
-        case 'ice': { const n = B.iceLeft(); return { g, done: n === 0, text: n ? `${n} left` : 'done', label: 'Ice' }; }
-        case 'rocks': { const n = B.rocksLeft(); return { g, done: n === 0, text: n ? `${n} left` : 'done', label: 'Stone blocks' }; }
-        case 'cages': { const n = B.cagesLeft(); return { g, done: n === 0, text: n ? `${n} left` : 'done', label: 'Cages' }; }
-        case 'bombs': return { g, done: this.bombsDefused >= g.count, text: `${Math.min(this.bombsDefused, g.count)} / ${g.count}`, label: 'Defuse bombs' };
-        case 'bonus': return { g, done: this.bonusesCollected >= g.count, text: `${Math.min(this.bonusesCollected, g.count)} / ${g.count}`, label: 'Bonus treats' };
+        case 'ice': { const n = B.iceLeft(); return { g, done: n === 0, text: n ? t('{n} left', { n }) : t('done'), label: t('Ice') }; }
+        case 'rocks': { const n = B.rocksLeft(); return { g, done: n === 0, text: n ? t('{n} left', { n }) : t('done'), label: t('Stone blocks') }; }
+        case 'cages': { const n = B.cagesLeft(); return { g, done: n === 0, text: n ? t('{n} left', { n }) : t('done'), label: t('Cages') }; }
+        case 'bombs': return { g, done: this.bombsDefused >= g.count, text: `${Math.min(this.bombsDefused, g.count)} / ${g.count}`, label: t('Defuse bombs') };
+        case 'bonus': return { g, done: this.bonusesCollected >= g.count, text: `${Math.min(this.bonusesCollected, g.count)} / ${g.count}`, label: t('Bonus treats') };
         default: return { g, done: true, text: '', label: g.type };
       }
     });
@@ -759,7 +760,7 @@ export class Game {
     if (!this.board) return;
     this.ui.updateHud({
       level: this.levelIndex,
-      levelName: this.level.name,
+      levelName: t(this.level.name),
       difficulty: this.diff,
       score: this.totalScore + this.levelScore,
       levelScore: this.levelScore,
@@ -783,7 +784,7 @@ export class Game {
     this.select(null);
     this.audio.stopSong();
     this.audio.jingle('victory');
-    this.r.bigText('Level Complete!', '#ffd84d');
+    this.r.bigText(t('Level Complete!'), '#ffd84d');
     this.r.confetti(140);
     await this.tw.wait(900);
     // remaining moves turn into blasters
@@ -840,11 +841,11 @@ export class Game {
     this.lives--;
     this.audio.stopSong();
     this.audio.jingle(this.lives > 0 ? 'defeat' : 'gameover');
-    this.r.bigText(reason === 'health' ? 'Out of health!' : 'Out of moves!', '#ff6b6b');
+    this.r.bigText(reason === 'health' ? t('Out of health!') : t('Out of moves!'), '#ff6b6b');
     this.updateHud();
     await this.tw.wait(1200);
     if (this.lives > 0) {
-      const choice = await this.ui.levelFailed({ reason, lives: this.lives, level: this.level, goals: this.goalStatus() });
+      const choice = await this.ui.levelFailed({ reason, lives: this.lives, level: this.level, goals: () => this.goalStatus() });
       if (choice === 'retry') this.startLevel(this.levelIndex);
       else await this.gameOver(false, true);
     } else {
