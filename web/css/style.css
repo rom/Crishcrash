@@ -429,3 +429,18 @@ body.playing #app {
   .dialog { max-height: calc(100vh - 66px - env(safe-area-inset-top)); max-height: calc(100dvh - 66px - env(safe-area-inset-top)); }
   body:has(.modal) #hud, body:has(.modal) #powerbar { visibility: hidden; }
 }
+
+/* ---- big screens (1440p, 4K TVs) -------------------------------------------
+   From 2200 px wide the interface (panels, screens, dialogs, flags) is
+   enlarged with CSS zoom, in the same steps as the arcade launcher. The
+   canvas is not zoomed: the renderer reads --ui and lets the board's
+   squares grow by the same factor, so the board stays sharp. */
+@media (min-width: 2200px) and (min-height: 1100px) { :root { --ui: 1.25; } }
+@media (min-width: 2560px) and (min-height: 1300px) { :root { --ui: 1.45; } }
+@media (min-width: 3000px) and (min-height: 1600px) { :root { --ui: 1.65; } }
+@media (min-width: 3400px) and (min-height: 1900px) { :root { --ui: 1.85; } }
+@media (min-width: 3800px) and (min-height: 2100px) { :root { --ui: 2; } }
+#hud, #powerbar, .screen, #modals, #toasts, #lang-flags, .fps { zoom: var(--ui, 1); }
+@media (min-width: 700px) and (min-aspect-ratio: 11/10) {
+  body.playing #app { grid-template-columns: minmax(calc(270px * var(--ui, 1)), calc(320px * var(--ui, 1))) 1fr; }
+}

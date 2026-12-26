@@ -82,7 +82,9 @@ export class Renderer {
     const pad = Math.min(this.w, this.h) * 0.04 + 8;
     const cw = (this.w - pad * 2) / this.board.w;
     const ch = (this.h - pad * 2) / this.board.h;
-    this.cell = Math.floor(Math.max(20, Math.min(cw, ch, 96)));
+    // squares up to 96 px, more on big screens (--ui, see style.css)
+    const ui = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1;
+    this.cell = Math.floor(Math.max(20, Math.min(cw, ch, 96 * ui)));
     this.bx = Math.round((this.w - this.cell * this.board.w) / 2);
     this.by = Math.round((this.h - this.cell * this.board.h) / 2);
     if (this.settings) {

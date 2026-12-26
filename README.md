@@ -20,7 +20,7 @@ moves, shields, multipliers and power‑ups.
 * settings: themes, palettes incl. colour‑blind safe, keyboard bindings,
   volumes, animation speed, reduced motion …
 * English and Swedish: follows the browser, or pick a flag in the top right corner
-* responsive layout for desktops, tablets and phones, in portrait and landscape
+* responsive layout for 4K TVs, desktops, tablets and phones, in portrait and landscape
 * mouse, touch and full keyboard control
 * configuration via JSON file, environment and command line (including the port)
 * HTTPS with self‑signed or Let's Encrypt certificates (hot reload)
@@ -45,7 +45,9 @@ The layout adapts to the screen. Wide screens get a sidebar. Portrait phones
 and tablets get a compact status bar above the board and a power‑up row below
 it. Phones in landscape get a slim status column on the left and a vertical
 power‑up strip on the right, so the board keeps the full height. The layout
-also keeps clear of the notch and home indicator.
+also keeps clear of the notch and home indicator. On big screens (1440p and
+4K TVs) the board, the panels, the menus and the dialogs grow with the
+screen, up to twice the size on 4K, so they stay readable from the sofa.
 
 <p align="center">
   <img src="docs/images/phone-title.webp" alt="Title screen on a phone" width="220">
