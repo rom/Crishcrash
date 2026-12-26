@@ -58,6 +58,13 @@ sit in a vertical strip at the right edge and show icons only. On a phone or
 tablet you can also add the game to your home screen. It then opens full
 screen, like an app.
 
+### Big screens
+
+On a 1440p monitor or a 4K TV the board, the status panel, the menus and
+the dialogs are enlarged to match the screen, up to twice the size on 4K.
+If everything still looks tiny, check the browser's zoom: Ctrl+0 (Cmd+0 on
+a Mac) resets it to 100 %.
+
 ## Top 10
 
 **Top 10** on the title screen shows the best scores overall and per

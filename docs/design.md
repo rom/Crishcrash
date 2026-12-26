@@ -181,7 +181,11 @@ wins the game.
   status column and a vertical, icon‑only power‑up strip, so the board keeps
   the full height. The title screen gets compact spacing on short screens and
   scrolls if it still doesn't fit. The layout respects the safe‑area insets
-  (notch, home indicator).
+  (notch, home indicator). From 2200 × 1100 px the interface is enlarged
+  with CSS `zoom` in the same steps as the arcade launcher (1.25 up to 2 on
+  4K, the `--ui` variable). The canvas is not zoomed: the renderer reads
+  `--ui` and raises the cell size cap (96 px) by the same factor, so the
+  board is drawn sharp at its full size.
 * **Accessibility**: colour‑blind palette, symbol overlay, high contrast
   theme, reduced motion (honours `prefers-reduced-motion`), adjustable
   animation speed and particle amount, full keyboard control with rebindable
